@@ -6,6 +6,7 @@
 <title>College timetable desk</title>
 <meta name="claude:search" content="A free web tool for college timetable committees. Upload a schedule Excel (a university system report or the college's own sheet) plus academic plans, override pairs and room rules, then see the week as an aSc-style grid by level, class, room or teacher, check clashes and college rules, drag sections to new times, get suggested free slots, compare two versions and export back to Excel.">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="share.css">
 </head>
 <body>
 <header class="top">
@@ -101,6 +102,7 @@
 <li>Open <b>Restrictions</b> and add days off or blocked hours (college, teachers, levels, rooms).</li>
 <li>Upload the schedule you want to examine, e.g. the UniTime output. Read <b>Checks</b>, fix in <b>Timetable</b>, then <b>Export Excel</b>.</li>
 <li><b>Project → Save project file</b> to keep a copy or give it to a colleague.</li>
+<li><b>Project → Share what I see</b> makes a code or a small file. Anyone who pastes it in <b>Project → Open shared view</b> sees your timetable, view and checks – view only, nothing is uploaded.</li>
 </ol>
 
 <h3 id="m2">2. Files it reads</h3>
@@ -180,5 +182,6 @@
 <div id="tip" role="tooltip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="app.js"></script>
+<script src="share.js"></script>
 </body>
 </html>
