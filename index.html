@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College timetable desk</title>
+<meta name="claude:search" content="A free web tool for college timetable committees. Upload a schedule Excel (a university system report or the college's own sheet) plus academic plans, override pairs and room rules, then see the week as an aSc-style grid by level, class, room or teacher, check clashes and college rules, drag sections to new times, get suggested free slots, compare two versions and export back to Excel.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>Timetable desk</b><small id="college-name">No college set up yet</small></div></div>
+  <nav id="tabs" role="tablist">
+    <button data-tab="grid" class="on">Timetable</button>
+    <button data-tab="checks">Checks <span id="issue-count" class="pill">0</span></button>
+    <button data-tab="restr">Restrictions</button>
+    <button data-tab="compare">Compare</button>
+    <button data-tab="setup">Setup</button>
+    <button data-tab="help">Help</button>
+  </nav>
+  <div class="actions">
+    <label class="btn primary">Upload Excel files<input id="up" type="file" accept=".xlsx,.xls" multiple hidden></label>
+    <button id="undo" class="btn" title="Undo last change (Ctrl+Z)">Undo</button>
+    <button id="export" class="btn">Export Excel</button>
+    <details class="more"><summary class="btn">Project</summary>
+      <div class="menu">
+        <button id="save-proj">Save project file</button>
+        <label>Open project file<input id="open-proj" type="file" accept=".json" hidden></label>
+        <button id="reset-all" class="danger">Clear everything</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<div id="msg" role="status" aria-live="polite"></div>
+
+<main>
+<section id="tab-grid" class="tab on">
+  <div class="bar">
+    <span class="seg" id="which"></span>
+    <label>Rows <select id="mode">
+      <option value="L">Level</option><option value="c">Class (aSc)</option><option value="r">Room</option><option value="i">Teacher</option><option value="k">Course</option>
+    </select></label>
+    <input id="q" type="search" placeholder="Filter: course, room, teacher, CRN" aria-label="Filter">
+    <label>Size <select id="zoom"><option value="18">Small</option><option value="26" selected>Medium</option><option value="36">Large</option></select></label>
+    <label class="chk"><input id="only-bad" type="checkbox"> Only sections with problems</label>
+    <span id="stats"></span>
+  </div>
+  <div id="legend">
+    <span><i class="sw lec"></i>Lecture (strong colour of its course)</span><span><i class="sw" style="background:#ffe2d1"></i>Lab (light colour of its course)</span>
+    <span><i class="sw bad"></i>Serious problem</span><span><i class="sw warn"></i>Warning</span><span><i class="sw moved"></i>Changed by you</span>
+    <span><i class="sw slot"></i>Elective slot</span><span>Drag a card to move it · click it for details and suggestions</span>
+  </div>
+  <div class="split">
+    <div id="wrap"><div id="grid"><div class="empty" id="empty">
+      <h2>Start with your files</h2>
+      <p>Press <b>Upload Excel files</b> and choose any of these, all at once if you like:</p>
+      <ul>
+        <li>the schedule – the university system's <i>Schedule Report</i> or your own <i>College schedule</i> sheet</li>
+        <li>academic plans (one sheet per plan, rows "Level 1", "Level 2"… with course codes)</li>
+        <li>override pairs (which course sits on which)</li>
+        <li>room rules (labs mapping, or aSc "Rooms allowed")</li>
+      </ul>
+      <p>Your files stay in this browser. Nothing is sent anywhere.</p>
+    </div></div></div>
+    <aside id="side" hidden>
+      <button class="x" id="side-close" aria-label="Close">×</button>
+      <div id="side-body"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="tab-checks" class="tab">
+  <div class="bar"><span id="check-sum"></span><label>Show <select id="sev"><option value="">all</option><option value="3">serious</option><option value="2">serious + warnings</option></select></label></div>
+  <div id="checks"></div>
+</section>
+
+<section id="tab-restr" class="tab">
+  <div id="restr" class="rgrid"></div>
+</section>
+
+<section id="tab-compare" class="tab">
+  <div id="compare"></div>
+</section>
+
+<section id="tab-setup" class="tab">
+  <div id="setup"></div>
+</section>
+
+<section id="tab-help" class="tab">
+<div class="manual">
+<h2>How to use the Timetable desk</h2>
+<p>A free tool for a college timetable committee. You load the college's basic data once, then upload any schedule – the university system's output (UniTime / Banner <i>Schedule Report</i>) or your own timetable – to see it like aSc, check it against your rules, fix it and send it back as Excel. <b>Everything stays in your browser.</b> Nothing is uploaded to a server.</p>
+<div class="toc"><a href="#m1">1. First time</a><a href="#m2">2. Files it reads</a><a href="#m3">3. Setup</a><a href="#m4">4. Restrictions</a><a href="#m5">5. Timetable</a><a href="#m6">6. Checks</a><a href="#m7">7. Compare</a><a href="#m8">8. Saving and sharing</a><a href="#m9">9. Questions</a></div>
+
+<h3 id="m1">1. First time (about 10 minutes)</h3>
+<ol>
+<li>Get the data template from <b>Setup → Download blank template</b>, fill it, then press <b>Upload Excel files</b> and pick it together with any other basic data files: course demand template, academic plans, override pairs, room rules / room requirements, instructor availability. The green bar tells you what was recognised in each file.</li>
+<li>Open <b>Setup</b>: type the college name, teaching days, day start and end, and the elective slot. Check the plan prefixes (they make the level codes, e.g. <b>PD3</b>, <b>CL6</b>).</li>
+<li>Upload a schedule you trust (your own timetable) and press <b>Setup → Days for each level → Learn from the open schedule</b>. Correct any level by ticking days.</li>
+<li>Open <b>Restrictions</b> and add days off or blocked hours (college, teachers, levels, rooms).</li>
+<li>Upload the schedule you want to examine, e.g. the UniTime output. Read <b>Checks</b>, fix in <b>Timetable</b>, then <b>Export Excel</b>.</li>
+<li><b>Project → Save project file</b> to keep a copy or give it to a colleague.</li>
+</ol>
+
+<h3 id="m2">2. Files it reads</h3>
+<table>
+<tr><th>File</th><th>How it is recognised</th><th>What it gives</th></tr>
+<tr><td>Course demand (starting template)</td><td>columns COURSE, STUDENT_COUNT …</td><td>students per course, lecture/lab hours and meetings, instructor IDs, ALLOW_UNTIL_7PM</td></tr>
+<tr><td>University schedule (UniTime / Banner)</td><td>columns CRN, SUBJECT, BTime, SAT…FR</td><td>the schedule. “MD302 / MDC302” in one SUBJECT = one overlapped section</td></tr>
+<tr><td>College schedule (from aSc)</td><td>columns Code, Start, End, Sat … Thurs, Linker, Identifier, aSc classes</td><td>the schedule, with classes and lecture–lab links</td></tr>
+<tr><td>Academic plans</td><td>one sheet per plan, rows “Level 1”, “Level 2” … then course codes</td><td>plans and level codes. Sheet names with “Pharm D” → PD, “Clinical” → CL; others get two letters you can change</td></tr>
+<tr><td>Override pairs</td><td>“HOST/GUEST” lines (e.g. MD505/FIRS322) or a sheet with Clinical and Pharm D code columns</td><td>which course sits on which</td></tr>
+<tr><td>Room rules</td><td>Labs mapping (Course code, Allowed labs) or aSc “Rooms allowed”</td><td>rooms each course may use</td></tr>
+<tr><td>Room requirements template</td><td>Course_Code, Component, Specific_Rooms, Strength</td><td>required / preferred rooms per lecture or lab</td></tr>
+<tr><td>Instructor availability template</td><td>Instructor_ID, Emp_Type, SAT … THU</td><td>FT: YES = whole day available. PT: hours like 09-12 or 09-11, 13-15. All blank = free all week. Days left blank (when others are filled) become ✗.</td></tr>
+<tr><td>aSc restrictions workbook</td><td>sheets “Lecturers – grid”, “Classes – grid”, “Courses – grid”, “Rooms allowed”</td><td>availability grids and room rules</td></tr>
+</table>
+<p>Upload a file again after you change it: new rows are added and existing ones are replaced.</p>
+
+<h3 id="m3">3. Setup</h3>
+<ul>
+<li><b>Your college's data</b>: <b>Download blank template</b> gives one Excel file with a sheet for each kind of data (course demand, plans, overrides, rooms, room rules, room requirements, instructors, availability grid, level days) and a Read me sheet with examples. Fill it – or export the same columns from your system – and upload it. To add a few rows, copy them in Excel with the header row and paste them in <b>Paste from Excel</b>. <b>Download my data in the template</b> gives your current setup in the same file, to check, edit or share.</li>
+<li><b>College</b>: name, teaching days (untick a day = day off for everyone), start and end of the day, the elective slot (e.g. 17:00–19:00) and the pattern that marks elective codes (default: codes with E + digit, or ELEC). Tick “only lectures must stay out” if labs may use the slot.</li>
+<li><b>Room words</b>: the word in a room name that means lab (LB), theatre (TH) or classroom (R). You can also set each room's type and size in the rooms table.</li>
+<li><b>Plans and level codes</b>: change a prefix and every level code follows. Add a plan by typing <i>1: PO101, PA101</i> one level per line.</li>
+<li><b>Days for each level</b>: which days a level may use. “Learn from the open schedule” takes the days your current timetable uses (a day counts when 15% or more of the level's sessions are on it).</li>
+<li><b>Override pairs</b>: host ← guest. A guest gets the host's level, and host and guest at the same time and room are never called a clash.</li>
+<li><b>Course demand</b> and <b>Room requirements</b>: shown for checking; remove a row with its button.</li>
+</ul>
+
+<h3 id="m4">4. Restrictions (like aSc)</h3>
+<p>Each restriction is a week grid for one <b>teacher, room, class, level, course</b> or the whole <b>college</b>. Click a cell: ✓ available → ✗ not available → ? only if needed. “Day off” blocks the whole day.</p>
+<ul>
+<li><b>Day off for the whole college</b>: add type College, name College, and mark the day or hours (e.g. a weekly meeting).</li>
+<li><b>Day off for a teacher</b>: add type Teacher with the name exactly as in the schedule, or with the ID (DP0080) – a schedule entry that contains the ID is matched. Put the other spelling (Arabic name, short code) in “Other names”.</li>
+<li><b>Day off for a level</b>: add type Level (e.g. PD3) – or untick days in Setup.</li>
+<li><b>Class</b> uses the aSc class names (SP2.A), <b>Room</b> the room name, <b>Course</b> the code (all its sections).</li>
+</ul>
+<p>Sections placed in ✗ time are serious problems; in ? time they are notes. The suggestion tool never proposes ✗ time.</p>
+
+<h3 id="m5">5. Timetable</h3>
+<ul>
+<li>Buttons above the grid switch between uploaded schedules. <b>Rows</b>: Level, Class (aSc), Room, Teacher or Course. Hatched days are days the level should not use; the yellow band is the elective slot.</li>
+<li>Red outline = serious problem, orange = warning, dashed purple = changed by you, dashed border = no room.</li>
+<li><b>Drag</b> a card to another day or time (5-minute steps). In Room rows you can drag to another room, in Teacher rows to another teacher. <b>Undo</b> (or Ctrl+Z) takes back the last change.</li>
+<li><b>Click</b> a card: edit days, times, room, teacher, Linker and Identifier; see its problems; press <b>Suggest places</b> for free slots on the level's days, in allowed rooms, with no room, teacher, class or restriction clash and not over its own lecture. Click a suggestion to apply it.</li>
+<li><b>Lecture–lab linking</b>: a lecture with Linker L1 / Identifier P1 belongs with labs whose Linker is P1 and Identifier L1 (same course). A lab that meets at the same time as its own lecture is a serious problem.</li>
+</ul>
+
+<h3 id="m6">6. Checks</h3>
+<table>
+<tr><th>Serious (red)</th><td>room, teacher or class clash · lab clashes with its own lecture · not available time (restrictions) · outside college hours or days · no time · plan or demand course missing from the schedule</td></tr>
+<tr><th>Warning (orange)</th><td>wrong days for the level · room not allowed for the course · required room not used · lab not in a lab · non-elective lecture in the elective slot · not enough lecture or lab seats · no room</td></tr>
+<tr><th>Note (grey)</th><td>“only if needed” time · elective outside its slot · lecture in a lab · more seats than the room holds · preferred room not used · runs after 17:00 though “allow until 7 PM” is No · session shorter than the course hours · lab not linked</td></tr>
+</table>
+<p>Press <b>show</b> next to a problem to jump to the card.</p>
+
+<h3 id="m7">7. Compare</h3>
+<p>With two schedules uploaded (for example UniTime and yours), Compare shows key figures, the number of each problem side by side (green = fewer) and every section that moved, appeared or disappeared. <b>Download analysis workbook</b> saves all of it as Excel, with a seats-per-course sheet. <b>Place sections with no time or room</b> puts unplaced sections in the best free place it finds (you can undo).</p>
+
+<h3 id="m8">8. Saving and sharing</h3>
+<ul>
+<li>Work is kept in this browser automatically. Another browser or computer does not see it.</li>
+<li><b>Export Excel</b> writes the open schedule back in the same layout you uploaded, plus a “Changes” sheet (before → after).</li>
+<li><b>Project → Save project file</b> saves setup, restrictions and schedules in one file; a colleague opens it with <b>Open project file</b>. Another college can start from your project and change the setup.</li>
+<li><b>Clear everything</b> removes the data from this browser (click twice).</li>
+</ul>
+
+<h3 id="m9">9. Questions</h3>
+<p><b>A teacher's restriction does not show up.</b> The name in the schedule must match the restriction name, an “other name”, or contain its ID.<br>
+<b>Every section of a level is “wrong days”.</b> Check Setup → Days for each level, or press Learn from the open schedule on a timetable you trust.<br>
+<b>Too many “room not allowed”.</b> The university system may use rooms that are not in your rules at all – these are listed separately as “room not in your rules”.<br>
+<b>It is slow with a very big schedule.</b> Use the filter box or “Only sections with problems”.</p>
+</div>
+
+</section>
+</main>
+
+<div id="tip" role="tooltip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
