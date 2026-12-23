@@ -904,5 +904,8 @@ $('open-proj').onchange = async e => {
 };
 $('reset-all').onclick = () => { if ($('reset-all').dataset.sure) { localStorage.removeItem(KEY); P = { setup: defaultSetup(), sch: {}, active: null, ver: 1 }; undoStack = []; renderAll(); flash('Cleared.'); delete $('reset-all').dataset.sure; $('reset-all').textContent = 'Clear everything'; } else { $('reset-all').dataset.sure = 1; $('reset-all').textContent = 'Click again to clear'; } };
 document.addEventListener('click', e => { const m = document.querySelector('details.more[open]'); if (m && (!m.contains(e.target) || e.target.closest('.menu button'))) setTimeout(() => m.removeAttribute('open'), 0); });
+window.TT = { get P() { return P; }, set P(v) { P = v; P.setup = Object.assign(defaultSetup(), v.setup); undoStack = []; selId = null; $('side').hidden = true; }, save, renderAll, flash, tab,
+  view() { return { tab: document.querySelector('#tabs button.on')?.dataset.tab || 'grid', mode, CW, q, onlyBad }; },
+  setView(v) { if (!v) return; mode = v.mode || 'L'; CW = +v.CW || 26; q = v.q || ''; onlyBad = !!v.onlyBad; $('mode').value = mode; $('zoom').value = String(CW); $('q').value = q; $('only-bad').checked = onlyBad; } };
 rebuildMaps(); renderAll();
 }
